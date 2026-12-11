@@ -1,0 +1,40 @@
+name: PostGIS SQL Controle
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test-postgis:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: geouser
+          POSTGRES_PASSWORD: geopassword
+          POSTGRES_DB: geodb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: PostgreSQL tools installeren
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: SQL scripts testen in PostGIS
+        env:
+          PGPASSWORD: geopassword
+        run: |
+          for file in ./sql/*.sql; do
+            echo "Controleren van $file..."
+            psql -h localhost -U geouser -d geodb -v ON_ERROR_STOP=1 -f "$file"
+          done
