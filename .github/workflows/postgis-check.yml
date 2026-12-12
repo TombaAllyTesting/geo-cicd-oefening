@@ -1,10 +1,11 @@
-name: PostGIS SQL Controle
+name: PostGIS CI/CD Pipeline
 
 on:
   push:
     branches: [ "main" ]
 
 jobs:
+  # STAP 1: Testen in de cloud (CI)
   test-postgis:
     runs-on: ubuntu-latest
     
@@ -38,3 +39,20 @@ jobs:
             echo "Controleren van $file..."
             psql -h localhost -U geouser -d geodb -v ON_ERROR_STOP=1 -f "$file"
           done
+
+  # STAP 2: Uitrollen naar jouw eigen Docker (CD)
+  deploy-lokaal:
+    needs: test-postgis
+    runs-on: self-hosted
+    
+    steps:
+      - name: Code ophalen op eigen pc
+        uses: actions/checkout@v4
+
+      - name: SQL scripts uitvoeren op lokale Docker
+        shell: powershell
+        run: |
+          Get-ChildItem ./sql/*.sql | Sort-Object Name | ForEach-Object { 
+            Write-Host "Uitvoeren van $($_.Name)..."
+            Get-Content $_.FullName | docker exec -i mijn_postgis psql -U geouser -d geodb -v ON_ERROR_STOP=1
+          }
