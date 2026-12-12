@@ -22,8 +22,7 @@ services:
       - GEOSERVER_ADMIN_PASSWORD=geoserver
       - INITIAL_MEMORY=1G
       - MAXIMUM_MEMORY=2G
-      - STABLE_EXTENSIONS=vectortiles-plugin
-      - COMMUNITY_EXTENSIONS=ogcapi-features-plugin,ogcapi-tiles-plugin
+      - COMMUNITY_EXTENSIONS=ogcapi-plugin
 
     ports:
       - "8080:8080"
