@@ -54,22 +54,46 @@ try {
     Write-Host "   PostGIS datastore gekoppeld."
 }
 
-# 3. ALLE POSTGIS TABELLEN AUTOMATISCH PUBLICEREN
+# 3. ALLE POSTGIS TABELLEN AUTOMATISCH PUBLICEREN EN BOUNDING BOX BIJWERKEN
 Write-Host "3. PostGIS tabellen ophalen en publiceren..."
 $availableTables = Invoke-RestMethod -Uri "$gsUrl/workspaces/$workspace/datastores/$datastore/featuretypes.json?list=available" -Method Get -Headers $headers
 
 if ($availableTables.list.string) {
     foreach ($table in $availableTables.list.string) {
-        # Sla standaard PostGIS systeemtabellen over
         if ($table -in @("spatial_ref_sys", "geography_columns", "geometry_columns")) { continue }
         
-        Write-Host "   Publiceren van tabel: $table"
-        $ftBody = @{ featureType = @{ name = $table; srs = "EPSG:28992" } } | ConvertTo-Json
+        Write-Host "   Publiceren van nieuwe tabel: $table"
+        # Stel direct een geldige bounding box voor Nederland (EPSG:28992) in voor lege tabellen
+        $ftBody = @{
+            featureType = @{
+                name = $table
+                srs = "EPSG:28992"
+                nativeBoundingBox = @{
+                    minx = 10000; maxx = 280000; miny = 300000; maxy = 625000
+                    crs = @{ "@class" = "projected"; "$" = "EPSG:28992" }
+                }
+                latLonBoundingBox = @{
+                    minx = 3.2; maxx = 7.3; miny = 50.7; maxy = 53.7
+                    crs = "EPSG:4326"
+                }
+            }
+        } | ConvertTo-Json -Depth 5
         Invoke-RestMethod -Uri "$gsUrl/workspaces/$workspace/datastores/$datastore/featuretypes" -Method Post -Headers $headers -ContentType "application/json" -Body $ftBody | Out-Null
     }
-} else {
-    Write-Host "   Alle beschikbare tabellen zijn al gepubliceerd."
 }
+
+# Herbereken de bounding box voor alle reeds gepubliceerde lagen (handig nadat je data in QGIS hebt getekend)
+Write-Host "   Bounding boxes herberekenen voor gepubliceerde lagen..."
+$publishedTables = Invoke-RestMethod -Uri "$gsUrl/workspaces/$workspace/datastores/$datastore/featuretypes.json" -Method Get -Headers $headers
+if ($publishedTables.featureTypes.featureType) {
+    foreach ($ft in $publishedTables.featureTypes.featureType) {
+        $layerName = $ft.name
+        $putBody = @{ featureType = @{ name = $layerName } } | ConvertTo-Json
+        Invoke-RestMethod -Uri "$gsUrl/workspaces/$workspace/datastores/$datastore/featuretypes/$layerName`?recalculate=nativebbox,latlonbbox" -Method Put -Headers $headers -ContentType "application/json" -Body $putBody | Out-Null
+        Write-Host "   Bounding box bijgewerkt voor: $layerName"
+    }
+}
+
 
 # 4. SLD STIJLEN UPLOADEN EN KOPPELEN AAN DE LAAG
 Write-Host "4. SLD stijlen uploaden en koppelen..."
