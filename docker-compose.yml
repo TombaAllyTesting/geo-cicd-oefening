@@ -12,5 +12,21 @@ services:
       - postgis_data:/var/lib/postgresql/data
       - ./sql:/docker-entrypoint-initdb.d
 
+  geoserver:
+    image: kartoza/geoserver:2.25.2
+    container_name: mijn_geoserver
+    depends_on:
+      - postgis
+    environment:
+      - GEOSERVER_ADMIN_USER=admin
+      - GEOSERVER_ADMIN_PASSWORD=geoserver
+      - INITIAL_MEMORY=1G
+      - MAXIMUM_MEMORY=2G
+    ports:
+      - "8080:8080"
+    volumes:
+      - geoserver_data:/opt/geoserver/data_dir
+
 volumes:
   postgis_data:
+  geoserver_data:
