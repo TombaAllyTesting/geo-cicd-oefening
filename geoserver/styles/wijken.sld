@@ -8,17 +8,17 @@
   <NamedLayer>
     <Name>wijken</Name>
     <UserStyle>
-      <Title>Wijken Stijl</Title>
+      <Title>Wijken Stijl (Oranje met Halo)</Title>
       <FeatureTypeStyle>
         <Rule>
           <Name>Wijkvlak</Name>
           <PolygonSymbolizer>
             <Fill>
-              <CssParameter name="fill">#2b8cbe</CssParameter>
+              <CssParameter name="fill">#f16913</CssParameter>
               <CssParameter name="fill-opacity">0.45</CssParameter>
             </Fill>
             <Stroke>
-              <CssParameter name="stroke">#045a8d</CssParameter>
+              <CssParameter name="stroke">#8c2d04</CssParameter>
               <CssParameter name="stroke-width">2</CssParameter>
             </Stroke>
           </PolygonSymbolizer>
@@ -31,6 +31,12 @@
               <CssParameter name="font-size">12</CssParameter>
               <CssParameter name="font-weight">bold</CssParameter>
             </Font>
+            <Halo>
+              <Radius>2</Radius>
+              <Fill>
+                <CssParameter name="fill">#ffffff</CssParameter>
+              </Fill>
+            </Halo>
             <Fill>
               <CssParameter name="fill">#000000</CssParameter>
             </Fill>
