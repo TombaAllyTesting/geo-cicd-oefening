@@ -56,3 +56,8 @@ jobs:
             Write-Host "Uitvoeren van $($_.Name)..."
             Get-Content $_.FullName | docker exec -i mijn_postgis psql -U geouser -d geodb -v ON_ERROR_STOP=1
           }
+
+      - name: GeoServer lagen en SLD stijlen publiceren
+        shell: powershell
+        run: |
+          .\geoserver\deploy_geoserver.ps1
